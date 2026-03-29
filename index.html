@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to BlueBlew Strem</title>
+    <link rel="stylesheet" href="css/nav.css">
+    <link rel="stylesheet" href="css/video.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" crossorigin="anonymous"></script>
+    <script src="session.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .video {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <div class="nav">
+        <img src="logo.png" id="logo" height="10%" width="15%" alt="Logo">
+        <a href="/index.html" class="menu">Trending</a>
+        <a href="/index.html" class="menu">Watch</a>
+        <a href="/Help/help.html" class="menu">Help</a>
+        <a href="Upload/upload.html" class="menu">
+            <img id="upld" src="https://img.icons8.com/?size=100&id=83225&format=png&color=FFFFFF" height="2%" width="2%" align="CENTER" alt="Upload Icon"> Upload
+        </a>
+        <a id="accnt" onclick="logout()" class="menu">
+            <img id="acc_img" src="3135715.png" height="2%" width="2%" align="CENTER" alt="Account Icon">My Account
+        </a>
+    </div>
+     <script>
+        function logout(){
+            window.location="Sign In Sign Out/login.html";
+            localStorage.setItem('username','null');
+            localStorage.setItem('isLoggedIn','false');
+
+        }
+    </script>
+    <script>
+        $(document).ready(function(){
+            $('.nav').slideDown("slow",function(){
+                $('.menu').fadeIn("slow");
+
+            });
+            
+
+        })
+    </script>
+    <hr>
+    <h1 style="text-align: center; font-family:'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;">Upload and Watch Without Any identity ...</h1>
+     <!--videos go here -->
+    <div class="video" id="videoContainer">
+        <p class="text-gray-500 text-center w-full" id="loadingMessage">Loading...</p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const videoContainer = document.getElementById('videoContainer');
+            const loadingMessage = document.getElementById('loadingMessage');
+
+            // fetching video from Json file
+            fetch('Upload/uploads.json')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(uploads => {
+                    // empty array check
+                    if (uploads.length === 0) {
+                        loadingMessage.textContent = "No videos have been uploaded yet.";
+                        return;
+                    }
+
+                    // Clear the loading message
+                    loadingMessage.remove();
+
+                    // Loop through each uploaded video entry
+                    uploads.forEach(video => {
+                        // video card generation with class = upload
+                        const videoCard = document.createElement('div');
+                        videoCard.classList.add('Upload');
+                        videoCard.onclick = () => window.location.href = `watch.html?id=${video.id}`; // Example of linking to a watch page
+
+                        // thumbnail image
+                        const thumbnail = document.createElement('img');
+                        thumbnail.classList.add('thumbnail');
+                        thumbnail.src = 'Upload/' + video.thumbnailPath;
+                        thumbnail.alt = `Thumbnail for ${video.videoName}`;
+                        thumbnail.height = 200;
+                        thumbnail.width = 300; 
+
+                        // Video titles 
+                        const title = document.createElement('h2');
+                        title.classList.add('vid_title');
+                        title.textContent = video.videoName;
+
+                        //description class
+                        const description = document.createElement('p');
+                        description.classList.add('vid_desp');
+                        description.textContent = video.videoDescription;
+
+                        // putting elements to videoCard. 
+                        videoCard.appendChild(thumbnail);
+                        videoCard.appendChild(title);
+                        videoCard.appendChild(description);
+
+                        // putting videocard to Container 
+                        videoContainer.appendChild(videoCard);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error fetching uploads:', error);
+                    loadingMessage.textContent = 'Failed to load videos. Please try again later.';
+                });
+        }); // try catch for better file handling and exception management
+    </script>
+
+    <script>
+        if (localStorage.getItem('isLoggedIn') !== 'true') {
+            window.location.href = '/Sign In Sign Out/login.html';
+        }
+        const authLink = document.getElementById('auth-link');
+        const uploadFormContainer = document.getElementById('uploadFormContainer');
+        const notLoggedInMessage = document.getElementById('notLoggedInMessage');
+
+        const loginPageUrl = 'Sign In Sign Out/login.html';
+        const sixHoursInMs = 6 * 60 * 60 * 1000;
+
+        async function updateAuthUI() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            const expirationTime = localStorage.getItem('expirationTime');
+            const now = Date.now();
+    
+             // see whether login is done  and expiration has not gone
+            const isSessionValid = isLoggedIn && expirationTime && now < parseInt(expirationTime);
+            
+            authContainer.innerHTML = ''; // Clear the previous content
+
+            if (isSessionValid) { // checking session 
+                 const uname_entered= localStorage.getItem('username');
+                 console.log(uname_entered); 
+                 const a = document.getElementById('accnt'); 
+                 a.innerHTML = `<img id="acc_img" src="3135715.png" height="2%" width="2%" align="CENTER" alt="Account Icon"> ${uname_entered}`; 
+
+                authContainer.appendChild(welcomeText);
+                uploadFormContainer.style.display = 'block';
+                notLoggedInMessage.style.display = 'none';
+
+            } else {
+                
+                localStorage.removeItem('isLoggedIn');
+                localStorage.removeItem('username');
+                localStorage.removeItem('expirationTime');
+                window.location.href = loginPageUrl;
+            }
+        }
+
+        authLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            if (isLoggedIn) {
+                localStorage.setItem('isLoggedIn', 'false');
+            } else {
+                localStorage.setItem('isLoggedIn', 'true');
+            }
+            updateAuthUI();
+        });
+    </script>
+        <script>
+        
+        if(localStorage.getItem('isLoggedIn')==='true'){
+            const uname_entered= localStorage.getItem('username');
+            console.log(uname_entered); 
+            const a = document.getElementById('accnt'); 
+            a.innerHTML = `<img id="acc_img" src="3135715.png" height="2%" width="2%" align="CENTER" alt="Account Icon"> ${uname_entered}`; 
+        }
+
+    </script> 
+</body>
+</html>

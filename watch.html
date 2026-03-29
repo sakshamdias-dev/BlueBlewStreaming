@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Watch Video</title>
+    <link rel="stylesheet" href="css/nav.css">
+    <link rel="stylesheet" href="css/video.css">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .video-player-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        #videoPlayer {
+            width: 100%;
+            max-width: 900px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .video-details {
+            max-width: 900px;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .video-title {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+
+        .video-description {
+            color: #e4e4e4;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .video-upload-date {
+            color: #1100ff;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+    </style>
+    <script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" crossorigin="anonymous"></script>
+    <script>
+        function logout(){
+            window.location="/Sign In Sign Out/login.html";
+            localStorage.setItem('username','null');
+            localStorage.setItem('isLoggedIn','false');
+
+        }
+    </script>
+</head>
+<body>
+    <div class="nav">
+        <img src="logo.png" id="logo" height="10%" width="15%" alt="Logo">
+        <a href="/index.html" class="menu">Trending</a>
+        <a href="/index.html" class="menu">Watch</a>
+        <a href="/Help/help.html" class="menu">Help</a>
+        <a href="Upload/upload.html" class="menu">
+            <img id="upld" src="https://img.icons8.com/?size=100&id=83225&format=png&color=FFFFFF" height="2%" width="2%" align="CENTER" alt="Upload Icon"> Upload
+        </a>
+        <a id="accnt"  class="menu">
+            <img id="acc_img" src="3135715.png" height="2%" width="2%" align="CENTER" alt="Account Icon">My Account
+        </a>
+    </div>
+    <hr>
+
+    <div class="video-player-container">
+        <!-- The video player will be dynamically loaded here -->
+        <video id="videoPlayer" controls autoplay muted></video>
+        
+        <div class="video-details">
+            <h1 class="video-title" id="videoTitle"></h1>
+            <p class="video-description" id="videoDescription"></p>
+            <p class="video-upload-date" id="videoDate"></p>
+        </div>
+    </div>
+    <script>
+        $(document).ready(function(){
+            $('.nav').slideDown("slow",function(){
+                $('.menu').fadeIn("slow");
+            });
+            
+
+        })
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const videoPlayer = document.getElementById('videoPlayer');
+            const videoTitle = document.getElementById('videoTitle');
+            const videoDescription = document.getElementById('videoDescription');
+            const videoDate = document.getElementById('videoDate');
+
+            // Get the video ID from the URL query parameter
+            const urlParams = new URLSearchParams(window.location.search);
+            const videoId = urlParams.get('id');
+
+            if (!videoId) {
+                // Handle case where no video ID is provided
+                videoTitle.textContent = 'Video Not Found';
+                videoDescription.textContent = 'No video ID was provided in the URL.';
+                videoPlayer.remove();
+                return;
+            }
+
+            // Fetch the JSON file containing all video data
+            fetch('Upload/uploads.json')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(uploads => {
+                    // Find the video entry that matches the ID from the URL
+                    const video = uploads.find(v => v.id === videoId);
+
+                    if (video) {
+                        // If the video is found, populate the elements
+                        videoTitle.textContent = video.videoName;
+                        videoDescription.textContent = video.videoDescription;
+                        videoDate.textContent = `Uploaded on: ${video.dateOfUpload}`;
+                        
+                        // Set the video source
+                        // The path is relative to the watch.html file, so we must go up one level
+                        // and then back down into the Upload folder
+                        videoPlayer.src = `Upload/${video.videoPath}`;
+                    } else {
+                        // Handle case where video ID is not found in the JSON file
+                        videoTitle.textContent = 'Video Not Found';
+                        videoDescription.textContent = 'The video with the specified ID could not be found.';
+                        videoPlayer.remove();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching video data:', error);
+                    videoTitle.textContent = 'An error occurred';
+                    videoDescription.textContent = 'Could not load video data. Please try again later.';
+                    videoPlayer.remove();
+                });
+        });
+    </script>
+    <script>
+        
+        if(localStorage.getItem('isLoggedIn')==='true'){
+            const uname_entered= localStorage.getItem('username');
+            console.log(uname_entered); 
+            const a = document.getElementById('accnt'); 
+            a.innerHTML = `<img id="acc_img" src="3135715.png" height="2%" width="2%" align="CENTER" alt="Account Icon"> ${uname_entered}`; 
+        }
+
+    </script> 
+</body>
+</html>
